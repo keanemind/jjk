@@ -198,6 +198,18 @@
         "title": "Open child change",
         "category": "Jujutsu",
         "icon": "$(arrow-right)"
+      },
+      {
+        "command": "jj.viewChange",
+        "title": "View change",
+        "category": "Jujutsu",
+        "icon": "$(files)"
+      },
+      {
+        "command": "jj.openChangeFileDiff",
+        "title": "Open changes",
+        "category": "Jujutsu",
+        "icon": "$(compare-changes)"
       }
     ],
     "menus": {
@@ -440,6 +452,14 @@
         {
           "command": "jj.openChildChange",
           "when": "false"
+        },
+        {
+          "command": "jj.viewChange",
+          "when": "false"
+        },
+        {
+          "command": "jj.openChangeFileDiff",
+          "when": "false"
         }
       ]
     },
@@ -450,6 +470,12 @@
           "type": "boolean",
           "default": true,
           "description": "Enables in-line blame annotations",
+          "scope": "resource"
+        },
+        "jjk.enableAnnotationHover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Shows commit details and actions when hovering over an in-line blame annotation",
           "scope": "resource"
         },
         "jjk.commandTimeout": {
