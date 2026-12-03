@@ -29,3 +29,15 @@ export function getParams(uri: Uri) {
   }
   return parsed;
 }
+
+/**
+ * Returns the filesystem path for a `file:` or `jj:` URI, preserving the UNC
+ * host authority on `jj:` URIs (VS Code's `Uri.fsPath` drops `authority` for
+ * non-`file` schemes).
+ */
+export function getFsPath(uri: Uri): string {
+  if (process.platform === "win32" && uri.scheme === "jj" && uri.authority) {
+    return uri.with({ scheme: "file", query: "" }).fsPath;
+  }
+  return uri.fsPath;
+}

@@ -19,7 +19,7 @@ import {
   toLineRanges,
 } from "./lineDiffUtils";
 import { getActiveTextEditorDiff } from "./utils";
-import { getParams, toJJUri } from "./uri";
+import { getFsPath, getParams, toJJUri } from "./uri";
 
 type LinesDiffComputer = {
   readonly computeDiff: (
@@ -88,14 +88,14 @@ const computeAndSquashSelectedDiffEffect = (
             fromRev: "@",
             toRev: destinationRev,
             content: result,
-            filepath: originalUri.fsPath,
+            filepath: getFsPath(originalUri),
           }),
           "The target change is immutable. Squash anyway?",
           jjSquashContent(targetRepo.config, {
             fromRev: "@",
             toRev: destinationRev,
             content: result,
-            filepath: originalUri.fsPath,
+            filepath: getFsPath(originalUri),
             ignoreImmutable: true,
           }),
         )

@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import path from "path";
+import { getFsPath } from "./uri";
 import type { RepoHandle } from "./repoHandle";
 
 export interface RepoLocator {
@@ -26,7 +27,9 @@ export const makeRepoLocator = (
   findRepoByUri: (uri) =>
     repos().find(
       (repo) =>
-        !path.relative(repo.config.repositoryRoot, uri.fsPath).startsWith(".."),
+        !path
+          .relative(repo.config.repositoryRoot, getFsPath(uri))
+          .startsWith(".."),
     ),
   findRepoByResourceGroup: (rg) =>
     repos().find(

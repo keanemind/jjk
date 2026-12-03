@@ -6,7 +6,7 @@ import spawn from "cross-spawn";
 import which from "which";
 import semver from "semver";
 import { Effect } from "effect";
-import { getParams, toJJUri } from "./uri";
+import { getFsPath, getParams, toJJUri } from "./uri";
 import { logger } from "./logger";
 import {
   getConfigurationValue,
@@ -190,11 +190,11 @@ export function discoverRepositoriesEffect(): Effect.Effect<
             }),
           ))
             .toString()
-            .trim();
+            .trim()
+            .replace(/^\\\\\?\\UNC\\/, "\\\\")
+            .replace(/^\\\\\?\\/, "");
 
-          const repoUri = vscode.Uri.file(
-            repoRoot.replace(/^\\\\\?\\UNC\\/, "\\\\"),
-          ).toString();
+          const repoUri = vscode.Uri.file(repoRoot).toString();
 
           if (!repoInfos.has(repoUri)) {
             repoInfos.set(repoUri, {
@@ -235,7 +235,7 @@ export function provideOriginalResource(uri: vscode.Uri) {
     }
     rev = params.rev;
   }
-  const filePath = uri.fsPath;
+  const filePath = getFsPath(uri);
   const originalUri = toJJUri(vscode.Uri.file(filePath), {
     diffOriginalRev: rev,
   });
