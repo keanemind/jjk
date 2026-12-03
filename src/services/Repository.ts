@@ -221,7 +221,9 @@ export const jjSquash = (
         opts.toRev,
         ...(opts.message ? ["-m", opts.message] : []),
         ...(opts.filepaths
-          ? opts.filepaths.map((filepath) => filepathToFileset(filepath))
+          ? opts.filepaths.map((filepath) =>
+              filepathToFileset(filepath, _config.repositoryRoot),
+            )
           : []),
         ...(opts.ignoreImmutable ? ["--ignore-immutable"] : []),
       ],
@@ -257,7 +259,9 @@ export const jjRestore = (
         "--changes-in",
         rev ? rev : "@",
         ...(filepaths
-          ? filepaths.map((filepath) => filepathToFileset(filepath))
+          ? filepaths.map((filepath) =>
+              filepathToFileset(filepath, _config.repositoryRoot),
+            )
           : []),
         ...(ignoreImmutable ? ["--ignore-immutable"] : []),
       ],
@@ -307,7 +311,13 @@ export const readFile = (
   Effect.gen(function* () {
     const cli = yield* JJCli;
     return yield* cli.runBuffer(
-      ["file", "show", "--revision", rev, filepathToFileset(filepath)],
+      [
+        "file",
+        "show",
+        "--revision",
+        rev,
+        filepathToFileset(filepath, _config.repositoryRoot),
+      ],
       { timeout: 5000, ignoreWorkingCopy: true },
     );
   });
@@ -319,7 +329,15 @@ export const annotate = (
 ): Effect.Effect<string[], JJCliError | JJImmutableError, RepositoryEnv> =>
   Effect.gen(function* () {
     const cli = yield* JJCli;
-    const output = yield* cli.run(["file", "annotate", "-r", rev, filepath], {
+    const output = yield* cli.run(
+      [
+        "file",
+        "annotate",
+        "-r",
+        rev,
+        toRepoRelativePath(_config.repositoryRoot, filepath),
+      ],
+      {
       timeout: 60_000,
       ignoreWorkingCopy: true,
     });
@@ -665,8 +683,22 @@ export const getDiffOriginal = (
 
 // --- Helpers ---
 
-function filepathToFileset(filepath: string): string {
-  return `file:"${filepath.replaceAll(/\\/g, "\\\\")}"`;
+function toRepoRelativePath(
+  repositoryRoot: string,
+  filepath: string,
+): string {
+  const rel = path.relative(repositoryRoot, filepath);
+  if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) {
+    return rel;
+  }
+  return filepath;
+}
+
+function filepathToFileset(filepath: string, repositoryRoot?: string): string {
+  const resolved = repositoryRoot
+    ? toRepoRelativePath(repositoryRoot, filepath)
+    : filepath;
+  return `file:"${resolved.replaceAll(/\\/g, "\\\\")}"`;
 }
 
 function toError(cause: unknown): Error {

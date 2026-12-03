@@ -6,7 +6,7 @@ import type { Vscode } from "./services/Vscode";
 import { getActiveTextEditor, getConfigurationValue } from "./services/Vscode";
 import { annotate, getShow } from "./services/Repository";
 import type { RepoHandle } from "./repoHandle";
-import { getParams } from "./uri";
+import { getFsPath, getParams } from "./uri";
 import type { ChangeWithDetails } from "./types";
 
 import type { JjWatchmanRegisterSnapshotTriggerRef } from "./services/JjWatchmanSnapshotTriggerRef";
@@ -123,7 +123,7 @@ export async function setupAnnotations(deps: AnnotationDeps): Promise<void> {
 
       const rev = getAnnotationRev(uri);
       const changeIdsByLine = yield* deps
-        .runRepoEffect(repo, annotate(repo.config, uri.fsPath, rev))
+        .runRepoEffect(repo, annotate(repo.config, getFsPath(uri), rev))
         .pipe(
           Effect.catchIf(
             (error) => error.message.includes("more than one revision"),

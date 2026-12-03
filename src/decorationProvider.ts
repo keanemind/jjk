@@ -7,7 +7,7 @@ import {
   ThemeColor,
 } from "vscode";
 import type { FileStatus, FileStatusType } from "./types";
-import { getParams, toJJUri } from "./uri";
+import { getFsPath, getParams, toJJUri } from "./uri";
 import { normalizePath } from "./utils";
 
 const colorOfType = (type: FileStatusType) => {
@@ -130,10 +130,11 @@ export class JJDecorationProvider implements FileDecorationProvider {
       }
       rev = params.rev;
     }
-    const key = getKey(uri.fsPath, rev);
+    const uriFsPath = getFsPath(uri);
+    const key = getKey(uriFsPath, rev);
     if (rev === "@" && !this.decorations.has(key)) {
       const fsPath =
-        process.platform === "win32" ? uri.fsPath.toLowerCase() : uri.fsPath;
+        process.platform === "win32" ? uriFsPath.toLowerCase() : uriFsPath;
       if (!this.trackedFiles.has(fsPath)) {
         return {
           color: new ThemeColor("jjDecoration.ignoredResourceForeground"),

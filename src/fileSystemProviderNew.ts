@@ -14,7 +14,7 @@ import {
 } from "vscode";
 import path from "path";
 import { Duration, Effect } from "effect";
-import { getParams } from "./uri";
+import { getFsPath, getParams } from "./uri";
 import {
   createThrottledAsyncFn,
   eventToPromise,
@@ -68,7 +68,7 @@ export class JJFileSystemProviderNew implements FileSystemProvider {
 
     for (const { uri } of this.cache.values()) {
       for (const root of this.changedRepositoryRoots) {
-        if (isDescendant(root, uri.fsPath)) {
+        if (isDescendant(root, getFsPath(uri))) {
           events.push({ type: FileChangeType.Changed, uri });
           break;
         }
@@ -88,10 +88,10 @@ export class JJFileSystemProviderNew implements FileSystemProvider {
     const cache = new Map<string, CacheRow>();
 
     for (const row of this.cache.values()) {
-      const path = row.uri.fsPath;
+      const path = getFsPath(row.uri);
       const isOpen = workspace.textDocuments
         .filter((d) => ["file", "jj"].includes(d.uri.scheme))
-        .some((d) => pathEquals(d.uri.fsPath, path));
+        .some((d) => pathEquals(getFsPath(d.uri), path));
 
       if (isOpen || now - row.timestamp < THREE_MINUTES) {
         cache.set(row.uri.toString(), row);
@@ -126,10 +126,9 @@ export class JJFileSystemProviderNew implements FileSystemProvider {
     const params = getParams(uri);
     const repos = this.getRepos();
 
+    const fsPath = getFsPath(uri);
     const repo = repos.find((r) => {
-      return !path
-        .relative(r.config.repositoryRoot, uri.fsPath)
-        .startsWith("..");
+      return !path.relative(r.config.repositoryRoot, fsPath).startsWith("..");
     });
     if (!repo) {
       throw FileSystemError.FileNotFound();
@@ -146,15 +145,15 @@ export class JJFileSystemProviderNew implements FileSystemProvider {
       "diffOriginalRev" in params
         ? // Try getDiffOriginal first (fakeeditor-based, handles renames correctly),
           // then fall back to readFile
-          getDiffOriginal(repo.config, rev, uri.fsPath).pipe(
+          getDiffOriginal(repo.config, rev, fsPath).pipe(
             Effect.flatMap((data) =>
               data
                 ? Effect.succeed(data)
-                : readFileEffect(repo.config, rev, uri.fsPath),
+                : readFileEffect(repo.config, rev, fsPath),
             ),
-            Effect.catchAll(() => readFileEffect(repo.config, rev, uri.fsPath)),
+            Effect.catchAll(() => readFileEffect(repo.config, rev, fsPath)),
           )
-        : readFileEffect(repo.config, rev, uri.fsPath);
+        : readFileEffect(repo.config, rev, fsPath);
 
     try {
       return await repo.runPromise(effect);
