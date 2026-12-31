@@ -120,6 +120,9 @@ export class JJDecorationProvider implements FileDecorationProvider {
         "provideFileDecoration was called before data was available",
       );
     }
+    if (!["file", "jj"].includes(uri.scheme)) {
+      return undefined;
+    }
     let rev = "@";
     if (uri.scheme === "jj") {
       const params = getParams(uri);

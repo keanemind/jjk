@@ -305,6 +305,7 @@ export async function activate(context: vscode.ExtensionContext) {
     workspaceSCM,
     uri: await import("./uri"),
     graphWebview: await import("./graphWebview"),
+    decorationProvider: await import("./decorationProvider"),
     repository: {
       parseRenamePaths,
       resolveRepoPath,
