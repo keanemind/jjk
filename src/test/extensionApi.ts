@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import type { WorkspaceSourceControlManager } from "../repoHandle";
 import type * as UriModule from "../uri";
 import type * as GraphWebviewModule from "../graphWebview";
+import type * as DecorationProviderModule from "../decorationProvider";
 
 type ExtensionAPI = {
   workspaceSCM: WorkspaceSourceControlManager;
@@ -16,6 +17,7 @@ type ExtensionAPI = {
     ImmutableError: new (message: string) => Error;
   };
   graphWebview: typeof GraphWebviewModule;
+  decorationProvider: typeof DecorationProviderModule;
 };
 
 export async function getExtensionAPI(): Promise<ExtensionAPI> {
